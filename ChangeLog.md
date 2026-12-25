@@ -2,7 +2,10 @@
 
 ## Changes Between 3.4.0 and 3.5.0 (in development)
 
-No (documented) changes yet.
+### `Sneakers::Handlers::Maxretry` No Longer Needs Active Support
+
+Workers using it could not start in applications that don't load Active Support:
+`NoMethodError: undefined method 'blank?'`.
 
 
 ## Changes Between 3.3.0 and 3.4.0 (Jul 31, 2026)

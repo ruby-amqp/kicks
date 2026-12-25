@@ -89,11 +89,7 @@ module Sneakers
 
       def self.configure_queue(name, opts)
         retry_name = opts.fetch(:retry_exchange, "#{name}-retry")
-        opt_args = if opts.dig(:queue_options, :arguments).blank?
-                    {}
-                   else
-                    opts.dig(:queue_options, :arguments).transform_keys(&:to_sym)
-                   end
+        opt_args = (opts.dig(:queue_options, :arguments) || {}).transform_keys(&:to_sym)
         opts[:queue_options][:arguments] = { :'x-dead-letter-exchange' => retry_name }.merge!(opt_args)
         opts[:queue_options]
       end
