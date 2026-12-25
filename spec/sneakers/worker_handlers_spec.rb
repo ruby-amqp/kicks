@@ -89,6 +89,21 @@ describe 'Handlers' do
 
   end
 
+  describe 'Maxretry without Active Support' do
+    it 'should configure the queue' do
+      script = <<-RUBY
+        require 'sneakers'
+        require 'sneakers/handlers/maxretry'
+        abort 'Active Support is loaded' if {}.respond_to?(:blank?)
+
+        print Sneakers::Handlers::Maxretry.configure_queue('downloads', :queue_options => {})
+      RUBY
+      output = IO.popen([RbConfig.ruby, '-Ilib', '-e', script], :err => [:child, :out], &:read)
+
+      _(output).must_equal({ :arguments => { :'x-dead-letter-exchange' => 'downloads-retry' } }.to_s)
+    end
+  end
+
   describe 'Maxretry' do
     let(:max_retries) { nil }
     let(:props_with_x_death_count) {
