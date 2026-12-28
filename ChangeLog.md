@@ -7,6 +7,13 @@
 Workers using it could not start in applications that don't load Active Support:
 `NoMethodError: undefined method 'blank?'`.
 
+### Publisher Retries a Connection Callable That Raised
+
+After a callable passed as `:connection` raised, every subsequent
+`#publish` failed with a `NoMethodError`.
+
+Contributed by @iainbeeston.
+
 
 ## Changes Between 3.3.0 and 3.4.0 (Jul 31, 2026)
 

@@ -28,11 +28,11 @@ module Sneakers
     def connect!
       # If we've already got a bunny object, use it.  This allows people to
       # specify all kinds of options we don't need to know about (e.g. for ssl).
-      @bunny = @opts[:connection]
-      if @bunny.respond_to?(:call)
-        @bunny = @bunny.call
+      connection = @opts[:connection]
+      if connection.respond_to?(:call)
+        @bunny = connection.call
       else
-        @bunny ||= create_bunny_connection
+        @bunny = connection || create_bunny_connection
         @bunny.start
       end
       @channel = @bunny.create_channel
