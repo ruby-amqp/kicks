@@ -116,6 +116,40 @@ describe "integration" do
       fail "Consumers should #{'not' unless consumers_should_be_there} be here but #{consumers} consumers were after #{maximum_wait_time}s waiting."
     end
 
+    def connections_named(name)
+      admin.list_connections.select { |c| c.client_properties.connection_name == name }
+    end
+
+    def wait_for_connections_named(name, maximum_wait_time = 15)
+      Timeout::timeout(maximum_wait_time) do
+        loop do
+          connections = connections_named(name)
+          connections.empty? ? sleep(1) : (return connections)
+        end
+      end
+    rescue Timeout::Error
+      fail "No connections named #{name} after #{maximum_wait_time}s waiting."
+    end
+
+    it 'should not leave a lost publisher connection open after reconnecting' do
+      name = "integration_publisher_#{rand(10**36).to_s(36)}"
+      Sneakers.configure(:properties => { :connection_name => name })
+
+      p = Sneakers::Publisher.new
+      p.publish("m 1", to_queue: IntegrationWorker.queue_name)
+
+      integration_log "closing the publisher's connection."
+      wait_for_connections_named(name).each { |c| admin.close_connection(c.name) }
+      sleep 1
+      p.publish("m 2", to_queue: IntegrationWorker.queue_name)
+
+      # Bunny recovers a lost connection after 5s, and the management API
+      # reports connections with a delay of up to 5s.
+      integration_log "waiting for connections to stabilize (15s)."
+      sleep 15
+      _(connections_named(name).size).must_equal 1
+    end
+
     it 'should be possible to terminate when queue is full' do
       job_count = 40000
 

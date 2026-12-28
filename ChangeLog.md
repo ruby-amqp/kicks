@@ -7,6 +7,13 @@
 Workers using it could not start in applications that don't load Active Support:
 `NoMethodError: undefined method 'blank?'`.
 
+### Publisher No Longer Leaks a Connection After Reconnecting
+
+After a lost connection, the publisher opened a new one while Bunny
+also recovered the old one, leaving two connections open.
+
+Contributed by @iainbeeston.
+
 
 ## Changes Between 3.3.0 and 3.4.0 (Jul 31, 2026)
 

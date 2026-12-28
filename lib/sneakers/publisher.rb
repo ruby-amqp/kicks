@@ -44,8 +44,12 @@ module Sneakers
     end
 
     def create_bunny_connection
+      # The publisher opens a new connection when this one is lost. If Bunny recovered
+      # the lost one as well, both would stay open.
       Bunny.new(@opts[:amqp], :vhost => @opts[:vhost],
                               :heartbeat => @opts[:heartbeat],
+                              :automatically_recover => false,
+                              :recover_from_connection_close => false,
                               :properties => @opts.fetch(:properties, {}),
                               :logger => Sneakers::logger)
     end

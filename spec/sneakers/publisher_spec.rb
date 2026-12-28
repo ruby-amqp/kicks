@@ -89,7 +89,7 @@ describe Sneakers::Publisher do
       mock(bunny).start
       mock(bunny).create_channel { channel }
 
-      mock(Bunny).new('amqp://someuser:somepassword@somehost:5672', heartbeat: 1, vhost: '/', logger: logger, properties: { key: "value" }) { bunny }
+      mock(Bunny).new('amqp://someuser:somepassword@somehost:5672', heartbeat: 1, vhost: '/', automatically_recover: false, recover_from_connection_close: false, logger: logger, properties: { key: "value" }) { bunny }
 
       p = Sneakers::Publisher.new
 
