@@ -169,7 +169,7 @@ module Sneakers
           @error_exchange.publish(msg, {
             routing_key: hdr.routing_key,
             headers: {
-              retry_info: data.to_json
+              retry_info: Sneakers::Utils.scrub_strings(data).to_json
             }
           })
           @channel.acknowledge(hdr.delivery_tag, false)

@@ -244,6 +244,28 @@ describe 'Handlers' do
             _(Time.parse(data['failed_at'])).wont_be_nil
           end
 
+          it 'sends a binary header holding non-ASCII bytes to the error queue' do
+            mock(@header).routing_key { '#' }
+            mock(channel).acknowledge(37, false)
+            props = Bunny::MessageProperties.new(:headers => @props_with_x_death[:headers].merge('topic' => "caf\xC3\xA9".b))
+
+            @error_exchange.extend MockPublish
+            worker.do_work(@header, props, :reject, @handler)
+            data = JSON.parse(@error_exchange.opts[:headers][:retry_info])
+            _(data['properties']['headers']['topic']).must_equal('café')
+          end
+
+          it 'sends a binary header that is not UTF-8 to the error queue' do
+            mock(@header).routing_key { '#' }
+            mock(channel).acknowledge(37, false)
+            props = { :headers => @props_with_x_death[:headers].merge('topic' => "caf\xE9".b) }
+
+            @error_exchange.extend MockPublish
+            worker.do_work(@header, props, :reject, @handler)
+            data = JSON.parse(@error_exchange.opts[:headers][:retry_info])
+            _(data['properties']['headers']['topic']).must_equal('caf\xE9')
+          end
+
           it 'counts the number of attempts using the count key' do
             mock(@header).routing_key { '#' }
             mock(channel).acknowledge(37, false)
@@ -312,6 +334,17 @@ describe 'Handlers' do
             _(@error_exchange.data.to_s).must_equal('boom!')
             _(data['properties'].to_json).must_equal(@props_with_x_death.to_json)
             _(Time.parse(data['failed_at'])).wont_be_nil
+          end
+
+          it 'sends an error message holding non-ASCII bytes to the error queue' do
+            mock(@header).routing_key { '#' }
+            mock(channel).acknowledge(37, false)
+            @error_exchange.extend MockPublish
+
+            worker.do_work(@header, @props_with_x_death, StandardError.new("cannot handle caf\xC3\xA9".b), @handler)
+            data = JSON.parse(@error_exchange.opts[:headers][:retry_info])
+            _(data['error']).must_equal('cannot handle café')
+            _(data['error_message']).must_equal('cannot handle café')
           end
         end
       end
