@@ -5,6 +5,7 @@ require 'zlib'
 def gzip_compress(s)
   io = StringIO.new('w')
   w = Zlib::GzipWriter.new(io)
+  w.mtime = 1
   w.write(s)
   w.close
   io.string
